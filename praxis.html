@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRAXIS | Módulo Gamificado PIS I</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Columna Principal -->
+    <main class="main-board">
+      <header class="top-header">
+        <div class="brand-box">
+          <h1>PRAXIS</h1>
+          <p class="slogan">“Del pensar al hacer, de ley vas a aprender”</p>
+        </div>
+        <div class="top-progress">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="topProgressFill" style="width: 0%;"></div>
+          </div>
+          <span class="progress-label" id="topProgressText">0%</span>
+        </div>
+      </header>
+
+      <!-- Camino de Investigación -->
+      <section class="card road-card">
+        <div class="card-dark-banner">TU ANTEPROYECTO</div>
+        <h2 class="section-title">CAMINO DE INVESTIGACIÓN</h2>
+
+        <div class="roadmap" id="roadmapContainer">
+          <!-- Nodos generados dinámicamente -->
+        </div>
+      </section>
+
+      <!-- Barra inferior de dominio -->
+      <section class="card bottom-wave-card">
+        <div class="wave-bar-wrapper">
+          <div class="wave-fill" id="bottomProgressFill" style="width: 0%;"></div>
+        </div>
+        <span class="wave-percent" id="bottomProgressText">0%</span>
+      </section>
+    </main>
+
+    <!-- Panel Lateral Derecho -->
+    <aside class="sidebar">
+      <section class="card profile-card">
+        <div class="card-dark-banner">RECOMPENSAS Y PERFIL</div>
+        <div class="user-info">
+          <div class="avatar">👤</div>
+          <div>
+            <h3 id="studentName">Estudiante</h3>
+            <small>Estudiante PIS I</small>
+          </div>
+          <button class="btn-switch-user" id="logoutBtn" type="button">Cerrar sesión</button>
+        </div>
+
+        <ul class="stats-list">
+          <li>
+            <span class="badge-icon yellow">★</span>
+            <div>
+              <strong>Puntos: <span id="xpPoints">0</span> XP</strong>
+              <small>Yellow Neon</small>
+            </div>
+          </li>
+          <li>
+            <span class="badge-icon purple">♛</span>
+            <div>
+              <strong id="userLevel">Nivel 1: Explorador</strong>
+              <small>Purple Gamified</small>
+            </div>
+          </li>
+          <li>
+            <span class="badge-icon green">🏅</span>
+            <div>
+              <strong>Medallas: <span id="badgesCount">0</span> / 5</strong>
+              <small>Verde Victoria</small>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card missions-card">
+        <div class="card-dark-banner">MISIONES ACTIVAS</div>
+        <div id="activeMissionsList" class="missions-list">
+          <!-- Misiones cargadas dinámicamente -->
+        </div>
+        <button class="btn-reset" id="resetBtn" type="button" title="Reiniciar progreso de prueba">
+          Reiniciar Progreso
+        </button>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Modal Interactivo de Misión -->
+  <div class="modal-overlay" id="missionModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="xp-tag" id="modalXp">+250 XP</span>
+        <button class="close-modal" id="closeModalBtn" type="button">✕</button>
+      </div>
+      <h3 id="modalTitle">Título de la Misión</h3>
+      <p id="modalQuestion" class="modal-question">Pregunta de validación...</p>
+      <div id="modalOptions" class="options-container"></div>
+      <p id="modalFeedback" class="feedback-msg"></p>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

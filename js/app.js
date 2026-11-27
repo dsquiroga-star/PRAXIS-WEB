@@ -1,3 +1,10 @@
+const activeUsername = localStorage.getItem("praxis_active_user");
+
+// Si alguien abre praxis.html directo sin haber iniciado sesión, lo regresa a index.html
+if (!activeUsername) {
+  window.location.href = "index.html";
+}
+
 const missionsData = [
   {
     id: 1,
@@ -66,8 +73,28 @@ const missionsData = [
   }
 ];
 
-let completedIds = JSON.parse(localStorage.getItem("praxis_completed")) || [];
+function getUsersStore() {
+  try {
+    return JSON.parse(localStorage.getItem("praxis_users")) || {};
+  } catch (err) {
+    return {};
+  }
+}
+
+function saveUsersStore(store) {
+  localStorage.setItem("praxis_users", JSON.stringify(store));
+}
+
 let currentMission = null;
+
+function getCurrentUserData() {
+  const store = getUsersStore();
+  if (!store[activeUsername]) {
+    store[activeUsername] = { password: "", completed: [] };
+    saveUsersStore(store);
+  }
+  return store[activeUsername];
+}
 
 function getLevelTitle(xp) {
   if (xp >= 1250) return "Nivel 5: Maestro Investigador";
@@ -78,12 +105,16 @@ function getLevelTitle(xp) {
 }
 
 function renderApp() {
+  const userData = getCurrentUserData();
+  const completedIds = userData.completed || [];
+
+  document.getElementById("studentName").textContent = activeUsername;
+
   const totalMissions = missionsData.length;
   const completedCount = completedIds.length;
   const totalXp = completedCount * 250;
   const percent = Math.round((completedCount / totalMissions) * 100);
 
-  // Actualizar métricas
   document.getElementById("xpPoints").textContent = totalXp.toLocaleString();
   document.getElementById("userLevel").textContent = getLevelTitle(totalXp);
   document.getElementById("badgesCount").textContent = completedCount;
@@ -93,7 +124,6 @@ function renderApp() {
   document.getElementById("bottomProgressFill").style.width = `${percent}%`;
   document.getElementById("bottomProgressText").textContent = `${percent}%`;
 
-  // Renderizar Camino de Investigación
   const roadmap = document.getElementById("roadmapContainer");
   roadmap.innerHTML = "";
 
@@ -103,7 +133,7 @@ function renderApp() {
 
     const node = document.createElement("div");
     node.className = `node-item ${isDone ? "completed" : ""} ${isNext ? "active" : ""}`;
-    
+
     let icon = "🔒";
     if (isDone) icon = "✓";
     else if (isNext) icon = "⚡";
@@ -119,7 +149,6 @@ function renderApp() {
     roadmap.appendChild(node);
   });
 
-  // Renderizar Misiones Activas en el panel derecho
   const missionsList = document.getElementById("activeMissionsList");
   missionsList.innerHTML = "";
 
@@ -166,9 +195,13 @@ function checkAnswer(selectedIndex) {
     feedback.style.color = "#00b894";
     feedback.textContent = `¡Correcto! Has desbloqueado +${currentMission.xp} XP y tu medalla de avance.`;
 
-    if (!completedIds.includes(currentMission.id)) {
-      completedIds.push(currentMission.id);
-      localStorage.setItem("praxis_completed", JSON.stringify(completedIds));
+    const store = getUsersStore();
+    if (!store[activeUsername]) {
+      store[activeUsername] = { password: "", completed: [] };
+    }
+    if (!store[activeUsername].completed.includes(currentMission.id)) {
+      store[activeUsername].completed.push(currentMission.id);
+      saveUsersStore(store);
     }
 
     setTimeout(() => {
@@ -186,10 +219,19 @@ document.getElementById("closeModalBtn").addEventListener("click", () => {
 });
 
 document.getElementById("resetBtn").addEventListener("click", () => {
-  localStorage.removeItem("praxis_completed");
-  completedIds = [];
+  const store = getUsersStore();
+  if (store[activeUsername]) {
+    store[activeUsername].completed = [];
+    saveUsersStore(store);
+  }
   renderApp();
 });
 
-// Inicializar aplicación
-renderApp();
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  localStorage.removeItem("praxis_active_user");
+  window.location.href = "index.html";
+});
+
+if (activeUsername) {
+  renderApp();
+}
